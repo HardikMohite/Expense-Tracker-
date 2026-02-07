@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Small Business Expense & Profit Tracker{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <h2>Dashboard Overview</h2>
+    
+    <div class="dashboard-cards">
+        <div class="card income-card">
+            <h3>Total Income</h3>
+            <p class="amount">₹{{ total_income|floatformat:2 }}</p>
+        </div>
+        
+        <div class="card expense-card">
+            <h3>Total Expense</h3>
+            <p class="amount">₹{{ total_expense|floatformat:2 }}</p>
+        </div>
+        
+        <div class="card profit-card">
+            <h3>Profit / Loss</h3>
+            {% if profit >= 0 %}
+                <p class="amount profit-positive">₹{{ profit|floatformat:2 }}</p>
+            {% else %}
+                <p class="amount profit-negative">₹{{ profit|floatformat:2 }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="chart-section">
+        <div class="chart-container">
+            <h3>Income vs Expense</h3>
+            <canvas id="incomeExpenseChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Store Django variables as JavaScript variables first
+    var totalIncome = parseFloat('{{ total_income|default:0 }}');
+    var totalExpense = parseFloat('{{ total_expense|default:0 }}');
+    
+    const ctx = document.getElementById('incomeExpenseChart').getContext('2d');
+    const incomeExpenseChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Income', 'Expense'],
+            datasets: [{
+                label: 'Amount (₹)',
+                data: [totalIncome, totalExpense],
+                backgroundColor: [
+                    'rgba(40, 167, 69, 0.7)',
+                    'rgba(220, 53, 69, 0.7)'
+                ],
+                borderColor: [
+                    'rgba(40, 167, 69, 1)',
+                    'rgba(220, 53, 69, 1)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString('en-IN');
+                        }
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return '₹' + context.parsed.y.toLocaleString('en-IN');
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

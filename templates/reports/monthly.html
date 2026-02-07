@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Monthly Report - Small Business Expense & Profit Tracker{% endblock %}
+
+{% block content %}
+<div class="monthly-report-container">
+    <h2>Monthly Income & Expense Analysis</h2>
+    
+    {% if monthly_income or monthly_expense %}
+        <!-- Data Table Section -->
+        <div class="table-section">
+            <h3>Monthly Data Table</h3>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Total Income (₹)</th>
+                            <th>Total Expense (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for income in monthly_income %}
+                            <tr>
+                                <td>{{ income.month|date:"F Y" }}</td>
+                                <td class="income-amount">₹{{ income.total|floatformat:2 }}</td>
+                                <td class="expense-amount">
+                                    {% for expense in monthly_expense %}
+                                        {% if expense.month == income.month %}
+                                            ₹{{ expense.total|floatformat:2 }}
+                                        {% endif %}
+                                    {% endfor %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        
+                        {% for expense in monthly_expense %}
+                            {% if expense.month not in monthly_income|map:'month' %}
+                                <tr>
+                                    <td>{{ expense.month|date:"F Y" }}</td>
+                                    <td class="income-amount">₹0.00</td>
+                                    <td class="expense-amount">₹{{ expense.total|floatformat:2 }}</td>
+                                </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="empty-state">
+            <h3>No Monthly Data Available</h3>
+            <p>Start adding income and expenses to see monthly reports and trends.</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}
